@@ -44,14 +44,14 @@ export async function handleGithubWebhook(request: Request) {
 
   const event = JSON.parse(payload) as PullRequestWebhookPayload;
 
-  if(!REVIEWABLE_ACTIONS.includes(event.action)){
-    return Response.json({received:true})
+  if (!REVIEWABLE_ACTIONS.includes(event.action)) {
+    return Response.json({ received: true });
   }
 
-  const pullRequest=await savePullRequest(event);
+  const pullRequest = await savePullRequest(event);
 
   //TODO: MAP GITHUB INSTALLATION ID
   //TODO: TRIGGER REVIEW JOB
 
-  
+  return Response.json({ received: true });
 }
