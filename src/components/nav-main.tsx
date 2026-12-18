@@ -9,11 +9,12 @@ import {
 } from "@/components/ui/sidebar";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 
 export function NavMain({
   items,
 }: {
-  items: { title: string; url: string; icon?: React.ReactNode }[];
+  items: { title: string; url: string; icon: IconSvgElement }[];
 }) {
   const pathname = usePathname();
 
@@ -31,7 +32,7 @@ export function NavMain({
                 tooltip={item.title}
                 isActive={pathname.startsWith(item.url)}
               >
-                {item.icon}
+                <HugeiconsIcon icon={item.icon} strokeWidth={2} />
                 <span className="text-base">{item.title}</span>
               </SidebarMenuButton>
             </SidebarMenuItem>

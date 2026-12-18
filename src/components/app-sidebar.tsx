@@ -15,64 +15,17 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  DashboardSquare01Icon,
-  Menu01Icon,
-  ChartHistogramIcon,
-  Folder01Icon,
-  UserGroupIcon,
-  Camera01Icon,
-  File01Icon,
-  Settings05Icon,
-  HelpCircleIcon,
-  SearchIcon,
-  Database01Icon,
-  Analytics01Icon,
-  CommandIcon,
-  PullRequest,
-  Github,
-  Settings,
-  RepositoryIcon,
-  RepositoryFreeIcons,
-} from "@hugeicons/core-free-icons";
 import { authClient } from "@/lib/auth-client";
 import Image from "next/image";
-import { DASHBOARD_ROUTES } from "@/features/dashboard/lib/routes";
+import { navMain } from "@/features/dashboard/lib/nav-data";
+
 
 const data = {
   user: {
     name: "shadcn",
     email: "m@example.com",
     avatar: "/avatars/shadcn.jpg",
-  },
-  navMain: [
-    {
-      title: "Overview",
-      url: DASHBOARD_ROUTES.overview,
-      icon: <HugeiconsIcon icon={DashboardSquare01Icon} strokeWidth={2} />,
-    },
-    {
-      title: "Repositories",
-      url: DASHBOARD_ROUTES.repo,
-      icon: <HugeiconsIcon icon={RepositoryFreeIcons} strokeWidth={2} />,
-    },
-    {
-      title: "Pull Requests",
-      url: DASHBOARD_ROUTES.pullRequest,
-      icon: <HugeiconsIcon icon={PullRequest} strokeWidth={2} />,
-    },
-    {
-      title: "Github App",
-      url: DASHBOARD_ROUTES.github,
-      icon: <HugeiconsIcon icon={Github} strokeWidth={2} />,
-    },
-    {
-      title: "Settings",
-      url: DASHBOARD_ROUTES.settings,
-      icon: <HugeiconsIcon icon={Settings} strokeWidth={2} />,
-    },
-  ],
+  }
 };
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { data: session, isPending } = authClient.useSession();
@@ -82,7 +35,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     data.user.avatar = session!.user.image as string;
   }
   return (
-    <Sidebar collapsible="offcanvas" {...props}>
+    <Sidebar collapsible="offcanvas">
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
@@ -102,7 +55,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={data.navMain} />
+        <NavMain items={navMain} />
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={data.user} />

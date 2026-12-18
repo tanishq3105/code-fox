@@ -1,5 +1,23 @@
-export type GithubInstallationStatus={
-    connected:boolean,
-    accountLogin:string | null
-    installedAt:string | null
-}
+
+export type RepoSyncStatus = "pending" | "syncing" | "synced" | "failed";
+
+/** Whether a repository is visible to everyone or only to collaborators. */
+export type RepoVisibility = "public" | "private";
+
+export type GithubInstallationStatus = {
+  connected: boolean;
+  accountLogin: string | null;
+  installedAt: string | null;
+};
+
+export type DashboardRepo = {
+  id: string;
+  name: string;
+  fullName: string;
+  visibility: RepoVisibility;
+  defaultBranch: string;
+  updatedAt: string;
+  language: string | null;
+  stars: number;
+  syncStatus?: RepoSyncStatus | null;
+};
