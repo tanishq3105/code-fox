@@ -7,6 +7,10 @@ export type PrFile = {
 export type ReviewInput = {
   repoFullName: string;
   title: string;
+  /** Chunks retrieved from the PR's Pinecone namespace */
+  contextSnippets: string[];
+  /** Optional chunks from repo-sync namespace (full codebase context) */
+  repoContextSnippets: string[];
 };
 
 export type CodeChunk = {

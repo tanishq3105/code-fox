@@ -7,6 +7,7 @@ import { syncRepoCodebase } from "../actions/repo-sync";
 import { Button } from "@/components/ui/button";
 import { RepoSyncStatus } from "../types";
 import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 type SyncRepoButtonProps = {
   repoFullName: string;
@@ -42,6 +43,7 @@ const SyncRepoButton = ({
   branch,
   syncStatus,
 }: SyncRepoButtonProps) => {
+  const router = useRouter();
   const queryClient = useQueryClient();
 
   const syncRepo = useMutation({
@@ -70,4 +72,3 @@ const SyncRepoButton = ({
 };
 
 export default SyncRepoButton;
-    

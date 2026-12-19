@@ -1,6 +1,11 @@
-import { NextResponse } from "next/server";
-import { getGithubApp } from "../utils/github-app";
+import { inngest } from "@/features/inngest/client";
 import { savePullRequest } from "@/features/reviews/server/save-pull-request";
+import { getGithubApp } from "../utils/github-app";
+import { getUserIdByInstallationId } from "./installation";
+// import { canUserReview } from "@/features/billing/server/usage";
+import { prisma } from "@/lib/prisma";
+
+const REVIEWABLE_ACTIONS = ["opened", "synchronize", "reopened"];
 
 export type PullRequestWebhookPayload = {
   /** Webhook action, e.g. `opened`, `synchronize`, `reopened` */
@@ -17,14 +22,14 @@ export type PullRequestWebhookPayload = {
   };
 };
 
-const REVIEWABLE_ACTIONS = ["opened", "synchronize", "reopened"];
-
-function isSignatureValid(signature: string | null, payload: string) {
+async function isSignatureValid(payload: string, signature: string | null) {
   if (!signature) {
     return false;
   }
-  const githubApp = getGithubApp();
-  return githubApp.webhooks.verify(payload, signature);
+
+  const app = getGithubApp();
+  // Octokit wraps GitHub's webhook crypto — rejects forged payloads.
+  return app.webhooks.verify(payload, signature);
 }
 
 export async function handleGithubWebhook(request: Request) {
@@ -32,10 +37,10 @@ export async function handleGithubWebhook(request: Request) {
   const signature = request.headers.get("x-hub-signature-256");
   const eventName = request.headers.get("x-github-event");
 
-  const isValid = isSignatureValid(signature, payload);
+  const isValid = await isSignatureValid(payload, signature);
 
   if (!isValid) {
-    return Response.json({ error: "Invalid Signature" }, { status: 401 });
+    return Response.json({ error: "Invalid signature" }, { status: 401 });
   }
 
   if (eventName !== "pull_request") {
@@ -44,14 +49,35 @@ export async function handleGithubWebhook(request: Request) {
 
   const event = JSON.parse(payload) as PullRequestWebhookPayload;
 
+  console.log("event", event);
+
   if (!REVIEWABLE_ACTIONS.includes(event.action)) {
     return Response.json({ received: true });
   }
 
   const pullRequest = await savePullRequest(event);
+  console.log(pullRequest);
+  // const userId = await getUserIdByInstallationId(event.installation.id);
 
-  //TODO: MAP GITHUB INSTALLATION ID
-  //TODO: TRIGGER REVIEW JOB
+  // if(userId){
+  //   const allowed = await canUserReview(userId);
+  //   if(!allowed){
+  //     await prisma.pullRequest.update({
+  //       where:{
+  //         id:pullRequest.id
+  //       },
+  //       data:{
+  //         status:"rate_limited"
+  //       }
+  //     });
+  //     return Response.json({ received: true  , rateLimited:true});
+  //   }
+  // }
+
+  await inngest.send({
+    name: "github/pr.received",
+    data: { pullRequestId: pullRequest.id },
+  });
 
   return Response.json({ received: true });
 }

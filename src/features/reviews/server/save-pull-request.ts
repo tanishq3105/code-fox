@@ -6,7 +6,7 @@ function getAuthorLogin(user: { login: string } | null) {
   return user.login;
 }
 export async function savePullRequest(event: PullRequestWebhookPayload) {
-  const req = await prisma.pullRequest.upsert({
+  return prisma.pullRequest.upsert({
     where: {
       repoFullName_prNumber: {
         repoFullName: event.repository.full_name,
@@ -29,4 +29,5 @@ export async function savePullRequest(event: PullRequestWebhookPayload) {
       headSha: event.pull_request.head.sha,
     },
   });
+
 }

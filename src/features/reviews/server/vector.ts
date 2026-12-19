@@ -1,0 +1,43 @@
+import type { CodeChunk } from "@/features/reviews/types/review";
+import { getPineconeIndex } from "@/features/pinecone/client";
+
+const CONTEXT_RESULTS = 10;
+
+export function buildPrNamespace(repoFullName: string, prNumber: number) {
+  return `${repoFullName.replace("/", "--")}--pr-${prNumber}`;
+}
+
+export async function saveChunksToPinecone(
+  namespace: string,
+  chunks: CodeChunk[],
+) {
+  const index = getPineconeIndex();
+
+  const records = chunks.map((chunk) => ({
+    _id: chunk.id,
+    chunk_text: chunk.text,
+    filePath: chunk.filePath,
+  }));
+
+  // namespace() scopes vectors so this PR never mixes with repo-wide sync data
+  await index.namespace(namespace).documents.upsert({ documents: records });
+}
+
+export async function searchPrContext(namespace: string, query: string) {
+  const index = getPineconeIndex();
+
+  const response = await index.namespace(namespace).documents.search({
+    scoreBy: [{ type: "embed", field: "chunk_text", query }],
+    topK: CONTEXT_RESULTS,
+    includeFields: ["chunk_text", "filePath"],
+  });
+
+  const snippets: string[] = [];
+
+  for (const match of response.matches) {
+    if (!match.chunk_text) continue;
+    snippets.push(`File: ${match.filePath ?? "unknown"}\n${match.chunk_text}`);
+  }
+
+  return snippets;
+}
